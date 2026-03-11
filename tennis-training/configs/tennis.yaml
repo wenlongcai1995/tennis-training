@@ -1,0 +1,27 @@
+window_seconds: 2.0
+hop_seconds: 1.0
+proxy:
+  width: 960
+  video_crf: 30
+  audio_sample_rate: 16000
+  audio_channels: 1
+thresholds:
+  silence_rms: 0.012
+  pulse_peak: 0.22
+  low_motion: 6.0
+  rally_motion: 12.0
+  rally_pulses: 2
+  speech_like_ratio: 0.35
+segment_rules:
+  min_rally_duration: 5.0
+  merge_gap_seconds: 1.5
+  pre_buffer_seconds: 1.0
+  post_buffer_seconds: 1.0
+  min_clip_seconds: 4.0
+export:
+  output_fps: 30
+  transition_mode: fade
+  fade_seconds: 0.15
+  video_codec: libx264
+  audio_codec: aac
+  audio_bitrate: 192k
