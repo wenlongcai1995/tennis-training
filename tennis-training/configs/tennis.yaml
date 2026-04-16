@@ -8,16 +8,22 @@ proxy:
 thresholds:
   silence_rms: 0.012
   pulse_peak: 0.22
-  low_motion: 6.0
-  rally_motion: 12.0
+  low_motion: 0.8
+  rally_motion: 1.5
   rally_pulses: 2
-  speech_like_ratio: 0.35
+  speech_like_ratio: 0.9
+  court_motion: 1.1
+  active_cell_ratio: 0.12
+  player_presence_ratio: 0.18
+  direction_changes: 1.0
 segment_rules:
   min_rally_duration: 5.0
   merge_gap_seconds: 1.5
+  max_transition_windows: 2
   pre_buffer_seconds: 1.0
   post_buffer_seconds: 1.0
   min_clip_seconds: 4.0
+  keep_longest_only: true
 export:
   output_fps: 30
   transition_mode: fade

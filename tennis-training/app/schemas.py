@@ -19,18 +19,24 @@ class ProxyConfig(BaseModel):
 class ThresholdConfig(BaseModel):
     silence_rms: float = 0.012
     pulse_peak: float = 0.22
-    low_motion: float = 6.0
-    rally_motion: float = 12.0
+    low_motion: float = 0.8
+    rally_motion: float = 1.5
     rally_pulses: int = 2
-    speech_like_ratio: float = 0.35
+    speech_like_ratio: float = 0.9
+    court_motion: float = 1.1
+    active_cell_ratio: float = 0.12
+    player_presence_ratio: float = 0.18
+    direction_changes: float = 1.0
 
 
 class SegmentRules(BaseModel):
     min_rally_duration: float = 5.0
     merge_gap_seconds: float = 1.5
+    max_transition_windows: int = 2
     pre_buffer_seconds: float = 1.0
     post_buffer_seconds: float = 1.0
     min_clip_seconds: float = 4.0
+    keep_longest_only: bool = True
 
 
 class ExportConfig(BaseModel):
@@ -75,6 +81,10 @@ class FeatureRow(BaseModel):
     pulse_count: int
     motion_score: float
     speech_like_ratio: float
+    court_motion_score: float
+    active_cell_ratio: float
+    player_presence_ratio: float
+    direction_changes: float
 
 
 class WindowDecision(BaseModel):
