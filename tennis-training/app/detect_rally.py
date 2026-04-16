@@ -14,40 +14,53 @@ def classify_windows(rows: list[FeatureRow], config: AppConfig) -> list[WindowDe
         reasons: list[str] = []
         score = 0.0
 
-        if row.motion_score >= t.rally_motion:
-            score += 1.2
-            reasons.append("high_motion")
+        if row.court_motion_score >= t.court_motion:
+            score += 1.4
+            reasons.append("court_motion")
         elif row.motion_score >= t.low_motion:
-            score += 0.5
-            reasons.append("moderate_motion")
+            score += 0.4
+            reasons.append("some_motion")
         else:
             score -= 0.8
             reasons.append("low_motion")
 
-        if row.pulse_count >= t.rally_pulses:
+        if row.active_cell_ratio >= t.active_cell_ratio:
             score += 1.0
-            reasons.append("audio_pulses")
-        elif row.pulse_count == 1:
-            score += 0.2
-            reasons.append("weak_pulse")
+            reasons.append("court_activity")
         else:
-            score -= 0.4
-            reasons.append("no_pulse")
+            score -= 0.6
+            reasons.append("sparse_activity")
 
-        if row.silence_ratio > 0.75:
-            score -= 1.0
+        if row.player_presence_ratio >= t.player_presence_ratio:
+            score += 1.0
+            reasons.append("player_motion")
+        else:
+            score -= 0.6
+            reasons.append("no_player_motion")
+
+        if row.direction_changes >= t.direction_changes:
+            score += 0.8
+            reasons.append("back_and_forth")
+
+        if row.motion_score >= t.rally_motion:
+            score += 0.4
+            reasons.append("global_motion")
+
+        if row.pulse_count >= t.rally_pulses:
+            score += 0.2
+            reasons.append("audio_pulses")
+
+        if row.silence_ratio > 0.9:
+            score -= 0.4
             reasons.append("mostly_silent")
-        elif row.silence_ratio < 0.2:
-            score += 0.3
-            reasons.append("active_audio")
 
         if row.speech_like_ratio > t.speech_like_ratio:
-            score -= 0.3
+            score -= 0.1
             reasons.append("speech_like")
 
-        if score >= 1.2:
+        if score >= 2.4:
             label = "rally"
-        elif score <= -0.6:
+        elif score <= 0.2:
             label = "idle"
         else:
             label = "transition"

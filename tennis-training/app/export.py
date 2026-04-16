@@ -59,7 +59,12 @@ def concat_clips(clip_paths: list[Path], output_path: Path) -> None:
         raise ValueError("No clips to concatenate.")
 
     list_file = output_path.parent / "concat.txt"
-    lines = [f"file '{str(path.resolve()).replace("'", "'\\''")}'" for path in clip_paths]
+
+    def ffmpeg_concat_escape(path: Path) -> str:
+        # ffmpeg concat demuxer: single quotes inside path need escaping as '\'' 
+        return str(path.resolve()).replace("'", "'\\''")
+
+    lines = [f"file '{ffmpeg_concat_escape(path)}'" for path in clip_paths]
     list_file.write_text("\n".join(lines), encoding="utf-8")
 
     cmd = [

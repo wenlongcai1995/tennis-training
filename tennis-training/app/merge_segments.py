@@ -11,6 +11,8 @@ def merge_rally_segments(decisions: list[WindowDecision], duration: float, confi
 
     raw_segments: list[Segment] = []
     current: Segment | None = None
+    last_rally_end = 0.0
+    transition_windows = 0
 
     for item in decisions:
         if item.label == "rally":
@@ -23,15 +25,26 @@ def merge_rally_segments(decisions: list[WindowDecision], duration: float, confi
                 else:
                     raw_segments.append(current)
                     current = Segment(start=item.start, end=item.end, source_labels=[item.label])
+            last_rally_end = item.end
+            transition_windows = 0
         else:
             if current is not None and item.start - current.end <= rules.merge_gap_seconds and item.label == "transition":
+                transition_windows += 1
+                if transition_windows > rules.max_transition_windows:
+                    current.end = last_rally_end
+                    raw_segments.append(current)
+                    current = None
+                    continue
                 current.end = item.end
                 current.source_labels.append(item.label)
             elif current is not None:
+                current.end = last_rally_end
                 raw_segments.append(current)
                 current = None
+                transition_windows = 0
 
     if current is not None:
+        current.end = last_rally_end
         raw_segments.append(current)
 
     final_segments: list[Segment] = []
@@ -56,6 +69,8 @@ def merge_rally_segments(decisions: list[WindowDecision], duration: float, confi
             prev.source_labels.extend(seg.source_labels)
         else:
             compacted.append(seg)
+    if config.segment_rules.keep_longest_only and compacted:
+        return [max(compacted, key=lambda seg: seg.duration)]
     return compacted
 
 
